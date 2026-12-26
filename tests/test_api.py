@@ -28,6 +28,9 @@ def client(tmp_path, monkeypatch):
                 "inference_latency_ms": 5.0,
             }
 
+    # Patch TicketPredictor before FastAPI lifespan startup so CI does not need models/
+    monkeypatch.setattr("app.main.TicketPredictor", MockPredictor)
+
     with TestClient(app) as test_client:
         # Override the real predictor after FastAPI lifespan startup
         app.state.predictor = MockPredictor()
