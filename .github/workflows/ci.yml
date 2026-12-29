@@ -90,10 +90,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release download model-v1.0.0 \
+          mkdir -p release
+          if ! gh release download model-v1.0.0 \
             --repo "$GITHUB_REPOSITORY" \
             --pattern "ticketrouter-model-v1.zip" \
-            --dir release
+            --dir release; then
+            echo "No release asset found in $GITHUB_REPOSITORY; downloading public upstream model-v1.0.0 asset."
+            curl -fsSL -o release/ticketrouter-model-v1.zip \
+              https://github.com/scott2srikanth1/ticketrouter/releases/download/model-v1.0.0/ticketrouter-model-v1.zip
+          fi
 
       - name: Extract production model
         run: |
